@@ -38,7 +38,9 @@ public class UserController {
 	public void add(@PathVariable String symbol, Authentication auth) {
 		if (!instruments.existsBySymbol(symbol))
 			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Instrument not found");
-		if (list(auth).contains(symbol)) return;
+		if (list(auth).contains(symbol)) {
+		    throw new ResponseStatusException(HttpStatus.CONFLICT, symbol + "Already present in your watchlist");
+		}
 		WatchlistItem item = new WatchlistItem();
 		item.setUsername(auth.getName());
 		item.setSymbol(symbol);

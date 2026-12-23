@@ -41,4 +41,16 @@ class TradingTest {
 		assertTrue(result.contains("realised=120.00"));
 		assertTrue(result.contains("mtm=120.00"));
 	}
+	
+	@Test
+	void limitBuyFillsWhenPriceReached() {
+	    TradeOrder placed = order("f", Side.BUY, 5, "1490");
+	    assertEquals("Open", placed.getStatus());
+
+	    price("1485");
+
+	    TradeOrder after = service.getOrders("f").get(0);
+	    assertEquals("Complete", after.getStatus());
+	    assertEquals(0, after.getPrice().compareTo(new BigDecimal("1490")));
+	}
 }

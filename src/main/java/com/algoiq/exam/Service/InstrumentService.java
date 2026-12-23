@@ -11,18 +11,19 @@ import com.algoiq.exam.Exception.InstrumentAlreadyExistsException;
 import com.algoiq.exam.Exception.InstrumentNotFoundException;
 import com.algoiq.exam.Model.Instrument;
 import com.algoiq.exam.Repository.InstrumentRepository;
+import com.algoiq.exam.Repository.TradeOrderRepository;
 
 @Service
 public class InstrumentService {
 
 	public InstrumentRepository instrumentRepo;
 
-	private com.algoiq.exam.Repository.TradeOrderRepository tradeRepo;
+	private TradeOrderRepository tradeRepo;
 
 	@Autowired
-	public InstrumentService(InstrumentRepository instrumentRepo, com.algoiq.exam.Repository.TradeOrderRepository tradeRepo) {
-		this.tradeRepo = tradeRepo;
+	public InstrumentService(InstrumentRepository instrumentRepo, TradeOrderRepository tradeRepo) {
 		super();
+		this.tradeRepo = tradeRepo;
 		this.instrumentRepo = instrumentRepo;
 	}
 	
