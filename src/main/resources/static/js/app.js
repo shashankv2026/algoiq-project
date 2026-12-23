@@ -45,7 +45,8 @@ function refresh() {
             $("#" + k).text(rupee(total)).attr("class", cls(total));
         });
         rows("#positions-body", pos.map(x => $("<tr>").append(cell(x.symbol), cell(x.quantity), cell(rupee(x.average)),
-            cell(rupee(x.price)), cell(rupee(x.realised), cls(x.realised)), cell(rupee(x.mtm), cls(x.mtm)))), 6, "No positions yet.");
+            cell(rupee(x.price)), cell(rupee(x.realised), cls(x.realised)), cell(rupee(x.mtm), cls(x.mtm)),
+            $("<td>").append(canTrade && x.quantity > 0 ? btn("Sell", "sell-btn", x.symbol).data("qty", x.quantity) : ""))), 7, "No positions yet.");
 
         rows("#orders-body", o[0].map(x => {
             const action = cell(x.reason || "");
@@ -64,6 +65,13 @@ $(document).on("click", ".cancel-btn", function() {
     send("/api/orders/" + $(this).data("key"), "DELETE").done(() => showMessage("Order cancelled", "success"));
 });
 $(document).on("click", ".trade-btn", function() { $("#symbol").val($(this).data("key")); $("#quantity").focus(); });
+
+$(document).on("click", ".sell-btn", function() {
+    $("input[name=side][value=SELL]").prop("checked", true).trigger("change");
+    $("#symbol").val($(this).data("key"));
+    $("#quantity").val($(this).data("qty")).focus().select();
+    $("#order-form")[0].scrollIntoView({behavior: "smooth"});
+});
 
 const side = () => $("input[name=side]:checked").val();
 $("input[name=side]").on("change", () => $("#submit").text(side() === "BUY" ? "Buy" : "Sell").toggleClass("sell", side() === "SELL"));
