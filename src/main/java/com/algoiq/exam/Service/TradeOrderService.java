@@ -93,17 +93,23 @@ public class TradeOrderService {
 	public synchronized Map<String, Object> portfolio(String user) {
 		return tx.execute(s -> {
 			List<Map<String, Object>> list = new ArrayList<>();
-			holdings(user).forEach((symbol, h) -> {
+			List<Map<String, Object>> sales = new ArrayList<>();
+			holdings(user, sales).forEach((symbol, h) -> {
 				BigDecimal price = instruments.findBySymbol(symbol).map(Instrument::getLastPrice).orElse(h[1]);
 				list.add(Map.of("symbol", symbol, "quantity", h[0].intValue(), "average", money(h[1]),
 					"price", price, "realised", money(h[2]), "mtm", money(price.subtract(h[1]).multiply(h[0]))));
 			});
-			return Map.of("funds", available(user), "positions", list);
+			Collections.reverse(sales);
+			return Map.of("funds", available(user), "positions", list, "sales", sales);
 		});
 	}
 
 	/** symbol -> {quantity, average price, realised P&L} */
 	private Map<String, BigDecimal[]> holdings(String user) {
+		return holdings(user, new ArrayList<>());
+	}
+
+	private Map<String, BigDecimal[]> holdings(String user, List<Map<String, Object>> sales) {
 		Map<String, BigDecimal[]> map = new TreeMap<>();
 		for (TradeOrder o : orders.findByUsernameAndStatusOrderByFilledAtAscIdAsc(user, "Complete")) {
 			BigDecimal[] h = map.computeIfAbsent(o.getSymbol(),
@@ -116,6 +122,8 @@ public class TradeOrderService {
 			} else {
 				h[2] = h[2].add(o.getPrice().subtract(h[1]).multiply(qty));
 				h[0] = h[0].subtract(qty);
+				sales.add(Map.of("time", o.getFilledAt().toString(), "symbol", o.getSymbol(), "quantity", o.getQuantity(),
+					"buy", money(h[1]), "sell", money(o.getPrice()), "profit", money(o.getPrice().subtract(h[1]).multiply(qty))));
 			}
 		}
 		return map;

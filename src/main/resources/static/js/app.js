@@ -44,7 +44,9 @@ function refresh() {
             const total = pos.reduce((t, x) => t + x[k], 0);
             $("#" + k).text(rupee(total)).attr("class", cls(total));
         });
-        rows("#positions-body", pos.map(x => $("<tr>").append(cell(x.symbol), cell(x.quantity), cell(rupee(x.average)),
+        rows("#history-body", p[0].sales.map(x => $("<tr>").append(cell(x.time.replace("T", " ").slice(0, 19)), cell(x.symbol),
+            cell(x.quantity), cell(rupee(x.buy)), cell(rupee(x.sell)), cell(rupee(x.profit), cls(x.profit)))), 6, "No sales yet.");
+        rows("#positions-body", pos.filter(x => x.quantity > 0).map(x => $("<tr>").append(cell(x.symbol), cell(x.quantity), cell(rupee(x.average)),
             cell(rupee(x.price)), cell(rupee(x.realised), cls(x.realised)), cell(rupee(x.mtm), cls(x.mtm)),
             $("<td>").append(canTrade && x.quantity > 0 ? btn("Sell", "sell-btn", x.symbol).data("qty", x.quantity) : ""))), 7, "No positions yet.");
 
