@@ -25,7 +25,7 @@ public class UserController {
 	@GetMapping("/me")
 	public Map<String, Object> me(Authentication auth, CsrfToken csrf) {
 		boolean viewer = auth.getAuthorities().stream().anyMatch(g -> g.getAuthority().equals("ROLE_VIEWER"));
-		return Map.of("name", auth.getName(), "canTrade", !viewer, "header", csrf.getHeaderName(), "token", csrf.getToken());
+		return Map.of("name", auth.getName(), "canTrade", !viewer, "isAdmin", auth.getAuthorities().stream().anyMatch(g -> g.getAuthority().equals("ROLE_ADMIN")), "header", csrf.getHeaderName(), "token", csrf.getToken());
 	}
 	@GetMapping("/positions")
 	public Map<String, Object> positions(Authentication auth) { return service.portfolio(auth.getName()); }

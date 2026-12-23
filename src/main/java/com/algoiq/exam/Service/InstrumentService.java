@@ -17,8 +17,11 @@ public class InstrumentService {
 
 	public InstrumentRepository instrumentRepo;
 
+	private com.algoiq.exam.Repository.TradeOrderRepository tradeRepo;
+
 	@Autowired
-	public InstrumentService(InstrumentRepository instrumentRepo) {
+	public InstrumentService(InstrumentRepository instrumentRepo, com.algoiq.exam.Repository.TradeOrderRepository tradeRepo) {
+		this.tradeRepo = tradeRepo;
 		super();
 		this.instrumentRepo = instrumentRepo;
 	}
@@ -36,6 +39,14 @@ public class InstrumentService {
 	}
 	
 	public Instrument createInstruments(Instrument instrument) {
+		if (instrument.getLastPrice() == null || instrument.getLastPrice().signum() <= 0
+				|| instrument.getLastPrice().remainder(new BigDecimal("0.05")).signum() != 0
+				|| !instrument.getSymbol().matches("[A-Z0-9&-]{1,20}")) {
+			throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST,
+				"Use a symbol of capital letters or digits, and a price that is a positive multiple of 0.05");
+		}
+		instrument.setId(0);
+		instrument.setOpenPrice(instrument.getLastPrice());
 		if(instrumentRepo.existsBySymbol(instrument.getSymbol())){
 			throw new InstrumentAlreadyExistsException("This instrument already exists");
 		}
@@ -48,7 +59,14 @@ public class InstrumentService {
 		if(!instrumentRepo.existsById(id)){
 			throw new InstrumentNotFoundException("instrument with" + id + " not found");
 		}
-		  instrumentRepo.deleteById(id);
+		String symbol = instrumentRepo.findById(id).orElseThrow().getSymbol();
+		boolean traded = tradeRepo.findAll().stream().anyMatch(o -> symbol.equals(o.getSymbol())
+				&& ("Open".equals(o.getStatus()) || "Complete".equals(o.getStatus())));
+		if (traded) {
+			throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,
+				"This stock has orders, so it cannot be removed");
+		}
+		instrumentRepo.deleteById(id);
 	}
 
 }

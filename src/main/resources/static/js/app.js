@@ -19,7 +19,15 @@ function rows(id, list, cols, empty) {
 
 function refresh() {
     $.when($.get("/api/instruments"), $.get("/api/watchlist"), $.get("/api/positions"), $.get("/api/orders")).done((i, w, p, o) => {
-        if (!$("#pick option").length) i[0].forEach(x => $("#pick, #symbol").append(new Option(x.symbol)));
+        const symbols = i[0].map(x => x.symbol).join();
+        if ($("#pick").data("symbols") !== symbols) {
+            $("#pick, #symbol, #s-remove").empty();
+            i[0].forEach(x => {
+                $("#pick, #symbol").append(new Option(x.symbol));
+                $("#s-remove").append(new Option(x.symbol, x.id));
+            });
+            $("#pick").data("symbols", symbols);
+        }
         rows("#watchlist-body", i[0].filter(x => w[0].includes(x.symbol)).map(x => {
             const move = x.lastPrice - (last[x.symbol] ?? x.lastPrice);
             const change = x.openPrice ? (x.lastPrice / x.openPrice - 1) * 100 : 0;
@@ -75,7 +83,19 @@ $("#order-form").on("submit", function(e) {
         .always(() => $("#submit").prop("disabled", false));
 });
 
+$("#stock-form").on("submit", function(e) {
+    e.preventDefault();
+    const stock = {symbol: $("#s-symbol").val().trim().toUpperCase(), name: $("#s-name").val().trim(),
+        exchange: $("#s-exchange").val(), lotSize: Number($("#s-lot").val()), lastPrice: Number($("#s-price").val())};
+    $.ajax({url: "/api/instruments", method: "POST", contentType: "application/json", data: JSON.stringify(stock)})
+        .done(() => { this.reset(); showMessage(stock.symbol + " added", "success"); refresh(); })
+        .fail(fail);
+});
+$("#remove-stock").on("click", () => send("/api/instruments/" + $("#s-remove").val(), "DELETE")
+    .done(() => showMessage("Stock removed", "success")));
+
 $.get("/api/me").done(me => {
+    $("#admin").prop("hidden", !me.isAdmin);
     canTrade = me.canTrade;
     $("#who").text(me.name);
     $("#csrf").val(me.token);

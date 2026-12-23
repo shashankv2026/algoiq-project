@@ -28,3 +28,5 @@ label{display:block;margin-top:12px;color:var(--muted)}label input,label select{
 .login{min-height:100vh;display:flex;flex-wrap:wrap;gap:48px;align-items:center;justify-content:center;padding:24px;background:var(--navy)}
 .intro{color:#fff;max-width:360px}.intro h1{font-size:48px}.intro p{font-size:18px}.login form{width:340px;max-width:100%}
 @media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}}
+#stock-form{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}#stock-form label{flex:1;min-width:120px}#stock-form .primary{width:auto}
+#admin .title{margin-top:12px;justify-content:flex-start;align-items:flex-end}

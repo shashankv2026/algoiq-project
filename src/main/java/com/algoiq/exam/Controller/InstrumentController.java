@@ -44,7 +44,7 @@ public class InstrumentController {
 	}
 	
 	@PostMapping("/api/instruments")
-	public Instrument createInstruments(@RequestBody Instrument instrument) {
+	public Instrument createInstruments(@jakarta.validation.Valid @RequestBody Instrument instrument) {
 		
 		return service.createInstruments(instrument);
 	}
